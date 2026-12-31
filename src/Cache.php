@@ -44,8 +44,8 @@ class Cache
 	{
 		$parentPath = $this->getExistingParentDirectory($basePath);
 		$permissions = $this->getPermission($parentPath);
-		if (!mkdir($basePath, $permissions, true)) {
-			return false;
+		if (!@mkdir($basePath, $permissions, true)) {
+			return is_dir($basePath); // Another process may create it at the same time
 		}
 
 
@@ -107,14 +107,28 @@ class Cache
 		chmod($tempFile, 0664);
 
 		$path = $this->getFilePath($filename);
-		rename($tempFile, $path);
+
+		// On Windows a file cannot be replaced while another process reads or writes it
+		for ($try = 0; !@rename($tempFile, $path); $try++) {
+			if (@file_get_contents($path) === $data) {
+				@unlink($tempFile); // Another process has written the same
+				break;
+			}
+
+			if ($try === 100) {
+				@unlink($tempFile);
+				throw new \Mpdf\MpdfException(sprintf('Temporary file "%s" cannot be written', $path));
+			}
+
+			usleep(10000);
+		}
 
 		return $path;
 	}
 
 	public function remove($filename)
 	{
-		return unlink($this->getFilePath($filename));
+		return @unlink($this->getFilePath($filename)) || !$this->has($filename);
 	}
 
 	public function clearOld()

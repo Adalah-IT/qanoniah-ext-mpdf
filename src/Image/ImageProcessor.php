@@ -467,7 +467,7 @@ class ImageProcessor implements \Psr\Log\LoggerAwareInterface
 				if ($dpi) {
 					$minfo['set-dpi'] = $dpi;
 				}
-				$tempfile = '_tempImgPNG' . md5($data) . random_int(1, 10000) . '.png';
+				$tempfile = '_tempImgPNG' . md5($data) . bin2hex(random_bytes(6)) . '.png';
 				$imgmask = count($this->mpdf->images) + 1;
 				$minfo['i'] = $imgmask;
 				$this->mpdf->images[$tempfile] = $minfo;
@@ -643,7 +643,7 @@ class ImageProcessor implements \Psr\Log\LoggerAwareInterface
 
 			if ($im) {
 
-				$tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.png');
+				$tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . bin2hex(random_bytes(6)) . '.png');
 				imageinterlace($im, false);
 
 				$check = @imagepng($im, $tempfile);
@@ -988,7 +988,7 @@ class ImageProcessor implements \Psr\Log\LoggerAwareInterface
 					imagegammacorrect($im, $gamma, 2.2);
 				}
 
-				$tempfile_alpha =  $this->cache->tempFilename('_tempMskPNG' . md5($file) . random_int(1, 10000) . '.png');
+				$tempfile_alpha =  $this->cache->tempFilename('_tempMskPNG' . md5($file) . bin2hex(random_bytes(6)) . '.png');
 
 				$check = @imagepng($imgalpha, $tempfile_alpha);
 
@@ -1244,8 +1244,8 @@ class ImageProcessor implements \Psr\Log\LoggerAwareInterface
 			return $this->imageError($file, $firstTime, 'Missing GD support for WEBP images.');
 		}
 
-		$tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.jpg');
-		$checkfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.jpg');
+		$tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . bin2hex(random_bytes(6)) . '.jpg');
+		$checkfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . bin2hex(random_bytes(6)) . '.jpg');
 
 		$check = imagewebp($im, $checkfile);
 		if (!$check) {
@@ -1269,8 +1269,8 @@ class ImageProcessor implements \Psr\Log\LoggerAwareInterface
 			return $this->imageError($file, $firstTime, 'Missing GD support for AVIF images.');
 		}
 
-		$tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.jpg');
-		$checkfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.jpg');
+		$tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . bin2hex(random_bytes(6)) . '.jpg');
+		$checkfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . bin2hex(random_bytes(6)) . '.jpg');
 
 		$check = imageavif($im, $checkfile);
 		if (!$check) {
@@ -1324,7 +1324,7 @@ class ImageProcessor implements \Psr\Log\LoggerAwareInterface
 
 			if ($im) {
 
-				$tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.png');
+				$tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . bin2hex(random_bytes(6)) . '.png');
 
 				imagealphablending($im, false);
 				imagesavealpha($im, false);
@@ -1475,7 +1475,7 @@ class ImageProcessor implements \Psr\Log\LoggerAwareInterface
 				return $this->imageError($file, $firstTime, 'Error parsing image file - image type not recognised and/or not supported by GD imagecreate');
 			}
 
-			$tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.png');
+			$tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . bin2hex(random_bytes(6)) . '.png');
 
 			imagealphablending($im, false);
 			imagesavealpha($im, false);

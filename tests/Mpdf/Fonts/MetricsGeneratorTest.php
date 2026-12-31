@@ -34,6 +34,9 @@ class MetricsGeneratorTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 
 	public function testGenerateMetrics()
 	{
+		$this->fontCache->shouldReceive('tempFilename')->with('angerthas.lock')->once()->andReturn(tempnam(sys_get_temp_dir(), 'mpdf'));
+		$this->fontCache->shouldReceive('has')->with('angerthas.mtx.json')->once()->andReturn(false);
+
 		$this->fontCache->shouldReceive('jsonWrite')->with('angerthas.mtx.json', Mockery::any())->once();
 		$this->fontCache->shouldReceive('binaryWrite')->with('angerthas.cw.dat', Mockery::any())->once();
 		$this->fontCache->shouldReceive('binaryWrite')->with('angerthas.gid.dat', Mockery::any())->once();

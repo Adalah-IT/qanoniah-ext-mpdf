@@ -233,4 +233,40 @@ class CacheTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 			@rmdir($dir);
 		}
 	}
+
+	public function testWriteReportsFileThatCannotBeReplaced()
+	{
+		$dir = $this->path("tmp/test11");
+
+		try {
+			$cache = new Cache($dir);
+			mkdir($dir . '/font.dat');
+			$message = '';
+
+			try {
+				$cache->write('font.dat', 'data');
+			} catch (MpdfException $e) {
+				$message = $e->getMessage();
+			}
+
+			$this->assertStringContainsString('cannot be written', $message);
+			$this->assertSame([$dir . '/font.dat'], glob($dir . '/*'));
+		} finally {
+			@rmdir($dir . '/font.dat');
+			@rmdir($dir);
+		}
+	}
+
+	public function testRemoveAcceptsFileThatIsAlreadyGone()
+	{
+		$dir = $this->path("tmp/test12");
+
+		try {
+			$cache = new Cache($dir);
+
+			$this->assertTrue($cache->remove('font.dat'));
+		} finally {
+			@rmdir($dir);
+		}
+	}
 }

@@ -175,7 +175,7 @@ class CssLoader
 		}
 
 		foreach ($idata[0] as $i => $value) {
-			$file = $this->cache->write('_tempCSSidata' . random_int(1, 10000) . '_' . $i . '.' . $idata[2][$i], base64_decode($idata[3][$i]));
+			$file = $this->cache->write('_tempCSSidata' . bin2hex(random_bytes(6)) . '_' . $i . '.' . $idata[2][$i], base64_decode($idata[3][$i]));
 			$cssStr = str_replace($idata[0][$i], 'url("' . $file . '")', $cssStr);
 		}
 

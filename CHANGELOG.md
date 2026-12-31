@@ -16,7 +16,7 @@ Bugfixes
 * Small change to better support list-style-type on list items within tables
 * Fixed parsing sheet-size CSS property for @page
 * Conditional calls to functions removed in PHP 8.5
-* Fix the cleanup of old temporary files when several processes run it at the same time
+* Fix errors when several processes make a PDF at the same time: in the cleanup of old temporary files, and in the font files
 
 mPDF 8.2.x
 ===========================

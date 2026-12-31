@@ -67,7 +67,25 @@ class MetricsGenerator
 			'kerninfo' => $ttf->kerninfo,
 		];
 
-		$this->fontCache->jsonWrite($fontkey . '.mtx.json', $font);
+		// Several processes may prepare the same font at the same time: one by one from here
+		$lock = fopen($this->fontCache->tempFilename($fontkey . '.lock'), 'c');
+		flock($lock, LOCK_EX);
+
+		try {
+			$this->saveMetrics($fontkey, $font, $ttf);
+		} finally {
+			fclose($lock);
+		}
+
+		unset($ttf);
+	}
+
+	private function saveMetrics($fontkey, array $font, TTFontFile $ttf)
+	{
+		if ($this->fontCache->has($fontkey . '.mtx.json') && $this->fontCache->load($fontkey . '.mtx.json') === json_encode($font)) {
+			return; // Another process has just done it, and already uses the files made from it
+		}
+
 		$this->fontCache->binaryWrite($fontkey . '.cw.dat', $ttf->charWidths);
 		$this->fontCache->binaryWrite($fontkey . '.gid.dat', $ttf->glyphIDtoUni);
 
@@ -87,7 +105,7 @@ class MetricsGenerator
 			$this->fontCache->remove($fontkey . '.cw');
 		}
 
-		unset($ttf);
+		$this->fontCache->jsonWrite($fontkey . '.mtx.json', $font); // Last: with it, other processes take the font as ready
 	}
 
 	protected function getFontName($fullName)

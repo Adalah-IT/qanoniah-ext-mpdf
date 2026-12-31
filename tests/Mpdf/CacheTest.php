@@ -170,4 +170,67 @@ class CacheTest extends \Yoast\PHPUnitPolyfills\TestCases\TestCase
 			@rmdir($this->path("tmp/test7a"));
 		}
 	}
+
+	public function testClearOldDeletesOnlyOldFiles()
+	{
+		$dir = $this->path("tmp/test8");
+
+		try {
+			$cache = new Cache($dir, 3600);
+			touch($dir . '/old.svg', time() - 7200);
+			touch($dir . '/new.svg');
+
+			$cache->clearOld();
+
+			$this->assertFileDoesNotExist($dir . '/old.svg');
+			$this->assertFileExists($dir . '/new.svg');
+		} finally {
+			@unlink($dir . '/old.svg');
+			@unlink($dir . '/new.svg');
+			@rmdir($dir);
+		}
+	}
+
+	public function testClearOldSkipsFileDeletedByAnotherProcess()
+	{
+		$dir = $this->path("tmp/test9");
+
+		try {
+			$cache = new CacheWithAnotherProcess($dir, 3600);
+			$cache->anotherProcess = function ($path) {
+				unlink($path);
+			};
+			touch($dir . '/old.svg', time() - 7200);
+
+			$cache->clearOld();
+
+			$this->assertFileDoesNotExist($dir . '/old.svg');
+		} finally {
+			@unlink($dir . '/old.svg');
+			@rmdir($dir);
+		}
+	}
+
+	public function testClearOldSkipsFileThatCannotBeDeleted()
+	{
+		$dir = $this->path("tmp/test10");
+
+		try {
+			$cache = new CacheWithAnotherProcess($dir, 3600);
+			$cache->anotherProcess = function ($path) {
+				// unlink() fails on a directory, as it does on a file another process has open on Windows
+				unlink($path);
+				mkdir($path);
+				touch($path, time() - 7200);
+			};
+			touch($dir . '/old.svg', time() - 7200);
+
+			$cache->clearOld();
+
+			$this->assertDirectoryExists($dir . '/old.svg');
+		} finally {
+			@rmdir($dir . '/old.svg');
+			@rmdir($dir);
+		}
+	}
 }

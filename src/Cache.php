@@ -123,11 +123,17 @@ class Cache
 
 		/** @var \DirectoryIterator $item */
 		foreach ($iterator as $item) {
-			if (!$item->isDot()
+			try {
+				$isOld = !$item->isDot()
 					&& $item->isFile()
 					&& !$this->isDotFile($item)
-					&& $this->isOld($item)) {
-				unlink($item->getPathname());
+					&& $this->isOld($item);
+			} catch (\RuntimeException $e) {
+				continue; // Another process has just deleted it
+			}
+
+			if ($isOld) {
+				@unlink($item->getPathname()); // Another process may delete it at the same time
 			}
 		}
 	}
